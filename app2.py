@@ -1,30 +1,25 @@
 import streamlit as st
 import mysql.connector
 from datetime import datetime
-from dotenv import load_dotenv
 import smtplib
-import os
 from email.mime.text import MIMEText
 import random
 from sports import cricket, football, basketball, volleyball, kabaddi
 
-load_dotenv()
-db_host = os.getenv("DB_HOST")
-db_username = os.getenv("DB_USER")
-db_password = os.getenv("DB_PASSWORD")
-db_name = os.getenv("DB_NAME")
-sender_email = os.getenv("SENDER_EMAIL")
-sender_password = os.getenv("SENDER_PASSWORD")
+db_info = st.secrets["mysql"]
+email_info = st.secrets["email"]
 
 # --- MySQL Connection ---
 con = mysql.connector.connect(
-    host=db_host,
-    user=db_username,
-    password=db_password,
-    database=db_name
+    host=db_info["host"],
+    user=db_info["user"],
+    password=db_info["password"],
+    database=db_info["database"]
 )
 cursor = con.cursor()# --- Helper Function: Send OTP Email ---
 def send_otp_email(email, otp):
+    sender_email = email_info["sender_email"]
+    sender_password = email_info["sender_password"]
     msg = MIMEText(f"Your OTP is {otp}. It will expire in 5 minutes.")
     msg["Subject"] = "Your OTP Verification Code"
     msg["From"] = sender_email
